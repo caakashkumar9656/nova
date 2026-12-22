@@ -1,0 +1,6 @@
+{
+  "name": "N.O.V.A.",
+  "description": "Neural Omni-Virtual Assistant — a private voice-enabled personal AI command interface built exclusively for C.A. Akash Kumar with live Google Search intelligence.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

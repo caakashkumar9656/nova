@@ -1,0 +1,345 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Chakra Petch", sans-serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans Malayalam", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Theme tokens — switched via data-theme on <html> with zero JS re-renders */
+:root,
+html[data-theme="cyan"] {
+  color-scheme: dark;
+  --nova-bg: #040b14;
+  --nova-surface: rgba(7, 20, 36, 0.86);
+  --nova-accent: #00f0ff;
+  --nova-accent-rgb: 0, 240, 255;
+  --nova-accent-2: #0088cc;
+  --nova-accent-dim: rgba(0, 240, 255, 0.22);
+  --nova-accent-soft: rgba(0, 240, 255, 0.08);
+  --nova-amber: #ffb020;
+  --nova-text: #e6f7ff;
+  --nova-muted: #7da6bd;
+}
+
+html[data-theme="gold"] {
+  --nova-bg: #0a0804;
+  --nova-surface: rgba(24, 18, 7, 0.88);
+  --nova-accent: #ffb703;
+  --nova-accent-rgb: 255, 183, 3;
+  --nova-accent-2: #d97706;
+  --nova-accent-dim: rgba(255, 183, 3, 0.24);
+  --nova-accent-soft: rgba(255, 183, 3, 0.09);
+  --nova-amber: #ff7a00;
+  --nova-text: #fff8e7;
+  --nova-muted: #c2a978;
+}
+
+html[data-theme="crimson"] {
+  --nova-bg: #0c0407;
+  --nova-surface: rgba(28, 9, 16, 0.88);
+  --nova-accent: #ff2a5f;
+  --nova-accent-rgb: 255, 42, 95;
+  --nova-accent-2: #be123c;
+  --nova-accent-dim: rgba(255, 42, 95, 0.24);
+  --nova-accent-soft: rgba(255, 42, 95, 0.09);
+  --nova-amber: #fb923c;
+  --nova-text: #ffeef2;
+  --nova-muted: #c08c99;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--nova-bg);
+  color: var(--nova-text);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+/* Precision HUD background grid (theme-aware) */
+.nova-grid-bg {
+  background-color: var(--nova-bg);
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(var(--nova-accent-rgb), 0.075) 0%, rgba(var(--nova-accent-rgb), 0.025) 34%, transparent 66%),
+    radial-gradient(circle at 82% 18%, rgba(var(--nova-accent-rgb), 0.04) 0%, transparent 40%),
+    linear-gradient(to right, rgba(var(--nova-accent-rgb), 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--nova-accent-rgb), 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+/* Translucent glass panel — switches to crisp zero-blur GPU surface during Media Focus Mode */
+.nova-glass {
+  background: linear-gradient(155deg, rgba(8, 22, 36, 0.84) 0%, rgba(4, 11, 20, 0.92) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(var(--nova-accent-rgb), 0.24);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(var(--nova-accent-rgb), 0.14);
+}
+
+html[data-theme="gold"] .nova-glass {
+  background: linear-gradient(155deg, rgba(28, 20, 8, 0.86) 0%, rgba(12, 9, 4, 0.93) 100%);
+}
+
+html[data-theme="crimson"] .nova-glass {
+  background: linear-gradient(155deg, rgba(30, 10, 18, 0.86) 0%, rgba(12, 4, 8, 0.93) 100%);
+}
+
+/* Media Focus Mode: eliminates heavy blur/shadow/animation overhead for silky 60fps video playback */
+.nova-media-focus .nova-glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(5, 13, 24, 0.96) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="gold"] .nova-media-focus .nova-glass {
+  background: rgba(16, 12, 5, 0.96) !important;
+}
+
+html[data-theme="crimson"] .nova-media-focus .nova-glass {
+  background: rgba(18, 6, 10, 0.96) !important;
+}
+
+.nova-media-focus .animate-nova-spin-slow,
+.nova-media-focus .animate-nova-spin-med,
+.nova-media-focus .animate-nova-spin-fast,
+.nova-media-focus .animate-nova-spin-reverse,
+.nova-media-focus .animate-nova-spin-reverse-fast,
+.nova-media-focus .animate-nova-breathe {
+  animation-play-state: paused !important;
+}
+
+/* Accent helper classes bound directly to theme CSS vars */
+.nova-text-accent {
+  color: var(--nova-accent);
+}
+
+.nova-border-accent {
+  border-color: var(--nova-accent);
+}
+
+.nova-corner {
+  border-color: var(--nova-accent);
+}
+
+@keyframes nova-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+@keyframes nova-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nova-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes nova-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes nova-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-8px);
+  }
+  36% {
+    transform: translateX(7px);
+  }
+  54% {
+    transform: translateX(-5px);
+  }
+  72% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes nova-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nova-boot-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes nova-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Compositor-only GPU equalizer bars for the Mini-Player Dock */
+@keyframes nova-eq {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-nova-eq-1 {
+  transform-origin: bottom center;
+  animation: nova-eq 0.72s ease-in-out infinite;
+}
+
+.animate-nova-eq-2 {
+  transform-origin: bottom center;
+  animation: nova-eq 0.56s ease-in-out 0.14s infinite;
+}
+
+.animate-nova-eq-3 {
+  transform-origin: bottom center;
+  animation: nova-eq 0.84s ease-in-out 0.28s infinite;
+}
+
+.animate-nova-eq-4 {
+  transform-origin: bottom center;
+  animation: nova-eq 0.64s ease-in-out 0.08s infinite;
+}
+
+.animate-nova-scan {
+  animation: nova-scan 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-nova-spin-slow {
+  animation: nova-spin-slow 28s linear infinite;
+}
+
+.animate-nova-spin-med {
+  animation: nova-spin-slow 12s linear infinite;
+}
+
+.animate-nova-spin-fast {
+  animation: nova-spin-slow 3.2s linear infinite;
+}
+
+.animate-nova-spin-reverse {
+  animation: nova-spin-reverse 20s linear infinite;
+}
+
+.animate-nova-spin-reverse-fast {
+  animation: nova-spin-reverse 2.6s linear infinite;
+}
+
+.animate-nova-breathe {
+  animation: nova-breathe 4.4s ease-in-out infinite;
+}
+
+.animate-nova-shake {
+  animation: nova-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-nova-panel-in {
+  animation: nova-panel-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-nova-boot-bar {
+  transform-origin: left center;
+  animation: nova-boot-bar 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-nova-fade-up {
+  animation: nova-fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Custom scrollbar inside HUD panels */
+.nova-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 4px;
+}
+
+.nova-scroll::-webkit-scrollbar-track {
+  background: rgba(4, 11, 20, 0.35);
+}
+
+.nova-scroll::-webkit-scrollbar-thumb {
+  background: rgba(var(--nova-accent-rgb), 0.32);
+  border-radius: 9999px;
+}
+
+.nova-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--nova-accent-rgb), 0.56);
+}
+
+/* Hide scrollbars on chip rails while keeping touch/wheel scrolling */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nova-spin-slow,
+  .animate-nova-spin-med,
+  .animate-nova-spin-fast,
+  .animate-nova-spin-reverse,
+  .animate-nova-spin-reverse-fast,
+  .animate-nova-breathe,
+  .animate-nova-scan,
+  .animate-nova-eq-1,
+  .animate-nova-eq-2,
+  .animate-nova-eq-3,
+  .animate-nova-eq-4 {
+    animation: none !important;
+  }
+}
